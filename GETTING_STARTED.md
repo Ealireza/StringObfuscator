@@ -1,57 +1,37 @@
 # Getting Started with String Obfuscator
 
-Welcome to **String Obfuscator**! This guide will help you get up and running in 5 minutes.
+This guide walks you through setting up string obfuscation in your Android project.
 
 ---
 
-## 📦 Installation
+## Installation
 
-### Step 1: Clone the Repository
+### 1. Add Repositories
 
-```bash
-git clone https://github.com/Ealireza/StringObfuscator.git
-cd StringObfuscator
+In `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
+}
 ```
 
-### Step 2: Configure Android SDK
+### 2. Add KSP Plugin
 
-Set your Android SDK path in `local.properties`:
+In root `build.gradle.kts`:
 
-```properties
-sdk.dir=/path/to/your/android/sdk
+```kotlin
+plugins {
+    id("com.google.devtools.ksp") version "2.0.21-1.0.25" apply false
+}
 ```
 
-For Windows:
-```properties
-sdk.dir=C:/Users/YourName/AppData/Local/Android/sdk
-```
-
-For macOS:
-```properties
-sdk.dir=/Users/YourName/Library/Android/sdk
-```
-
-For Linux:
-```properties
-sdk.dir=/home/YourName/Android/Sdk
-```
-
-### Step 3: Build the Project
-
-```bash
-./gradlew build
-```
-
-On Windows:
-```bash
-gradlew.bat build
-```
-
----
-
-## 🚀 Quick Usage
-
-### 1. Add to Your Project
+### 3. Add Dependencies
 
 In your app's `build.gradle.kts`:
 
@@ -59,209 +39,161 @@ In your app's `build.gradle.kts`:
 plugins {
     id("com.android.application")
     kotlin("android")
-    id("com.google.devtools.ksp") version "2.2.21-2.0.4"
+    id("com.google.devtools.ksp")
 }
 
 dependencies {
-    implementation(project(":annotation"))
-    implementation(project(":runtime"))
-    ksp(project(":processor"))
+    // Annotation
+    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-annotation:v0.0.3")
+    
+    // Runtime (deobfuscation + StringRegistry)
+    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-runtime:v0.0.3")
+    
+    // KSP Processor
+    ksp("com.github.Ealireza.StringObfuscator:stringobfuscator-processor:v0.0.3")
 }
 ```
 
-### 2. Annotate Your Class
+---
 
-Create a config file with your secrets:
+## Choose Your Protection Layer
+
+### Layer 1: KSP Annotation (Properties Only)
+
+Best for config objects with string constants.
 
 ```kotlin
-package com.example.app
-
-import com.obfuscate.annotation.StringObfuscate
-
 @StringObfuscate
 object ApiConfig {
-    const val API_KEY = "your_api_key_here"
-    const val API_SECRET = "your_secret_here"
+    const val API_KEY = "secret_key_here"
     const val BASE_URL = "https://api.example.com"
+}
+
+// Usage (after build):
+val key = ApiConfigObfuscated.getApiKey()
+```
+
+### Layer 2: StringRegistry (Inline Strings)
+
+Best for strings used inside method bodies.
+
+```kotlin
+// In Application.onCreate():
+StringRegistry.init(this)
+StringRegistry.register("key", "secret_value")
+
+// Anywhere in code:
+val secret = S["key"]
+```
+
+### Layer 3: Bytecode Plugin (Automatic)
+
+Best for complete protection with zero code changes.
+
+```kotlin
+plugins {
+    id("com.obfuscate.string-encrypt")
+}
+
+stringEncrypt {
+    enabled = true
 }
 ```
 
-### 3. Build Your App
+---
 
-```bash
-./gradlew :app:build
+## Full Setup Example
+
+### 1. Create Application Class
+
+```kotlin
+class MyApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        
+        // Initialize StringRegistry
+        StringRegistry.init(this)
+        
+        // Register inline secrets
+        StringRegistry.registerAll(
+            "api_key" to "your_secret_key",
+            "base_url" to "https://api.example.com"
+        )
+    }
+}
 ```
 
-KSP will automatically generate `ApiConfigObfuscated.kt` in:
-```
-app/build/generated/ksp/debug/kotlin/com/example/app/ApiConfigObfuscated.kt
+### 2. Register in AndroidManifest.xml
+
+```xml
+<application
+    android:name=".MyApp"
+    ...>
 ```
 
-### 4. Use Obfuscated Strings
+### 3. Create Config Object
+
+```kotlin
+@StringObfuscate
+object Config {
+    const val ANALYTICS_KEY = "analytics_key_here"
+    const val FIREBASE_KEY = "firebase_key_here"
+}
+```
+
+### 4. Use in Your Code
 
 ```kotlin
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // Get obfuscated values (automatically deobfuscated)
-        val apiKey = ApiConfigObfuscated.getApiKey()
-        val apiSecret = ApiConfigObfuscated.getApiSecret()
-        val baseUrl = ApiConfigObfuscated.getBaseUrl()
-
-        // Use them in your app
-        setupApiClient(apiKey, apiSecret, baseUrl)
+        
+        // Layer 1: From annotated object
+        val analyticsKey = ConfigObfuscated.getAnalyticsKey()
+        
+        // Layer 2: From registry
+        val apiKey = S["api_key"]
+        
+        // Layer 3: Automatic (no changes needed)
+        val inlineString = "This is auto-encrypted in release builds"
     }
 }
 ```
 
----
-
-## 🎯 Examples
-
-### Example 1: Database Credentials
-
-```kotlin
-@StringObfuscate
-data class DatabaseConfig(
-    val host: String = "db.myapp.com",
-    val username: String = "admin",
-    val password: String = "super_secret_password"
-)
-```
-
-**Usage:**
-```kotlin
-val host = DatabaseConfigObfuscated.getHost()
-val username = DatabaseConfigObfuscated.getUsername()
-val password = DatabaseConfigObfuscated.getPassword()
-```
-
-### Example 2: OAuth Configuration
-
-```kotlin
-@StringObfuscate
-object OAuthConfig {
-    const val CLIENT_ID = "client_id_123456"
-    const val CLIENT_SECRET = "client_secret_abcdef"
-    const val REDIRECT_URI = "myapp://oauth/callback"
-}
-```
-
-**Usage:**
-```kotlin
-val oauth = OAuthClient(
-    clientId = OAuthConfigObfuscated.getClientId(),
-    clientSecret = OAuthConfigObfuscated.getClientSecret(),
-    redirectUri = OAuthConfigObfuscated.getRedirectUri()
-)
-```
-
-### Example 3: Multiple SDK Keys
-
-```kotlin
-@StringObfuscate
-object SdkKeys {
-    const val GOOGLE_MAPS = "example_firebase_key_replace_me..."
-    const val FIREBASE = "firebase_key_123..."
-    const val FACEBOOK_APP_ID = "123456789012345"
-}
-```
-
-**Usage:**
-```kotlin
-class MyApp : Application() {
-    override fun onCreate() {
-        super.onCreate()
-
-        // Initialize SDKs with obfuscated keys
-        MapsSDK.initialize(SdkKeysObfuscated.getGoogleMaps())
-        FirebaseApp.initializeApp(this)
-        FacebookSdk.setApplicationId(SdkKeysObfuscated.getFacebookAppId())
-    }
-}
-```
-
----
-
-## 🛠️ Running the Sample App
-
-Try the included sample app:
+### 5. Build and Verify
 
 ```bash
-# Build the sample
-./gradlew :sample:assembleDebug
+# Build release APK
+./gradlew assembleRelease
 
-# Install on connected device
-./gradlew :sample:installDebug
+# Decompile to verify
+jadx app-release.apk
 
-# Or open in Android Studio and click Run
+# Search for your secrets - they should NOT appear!
 ```
 
 ---
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
-### Problem: "Cannot find generated class"
+### "StringRegistry not initialized"
 
-**Solution:** Build the project first to generate code:
-```bash
-./gradlew :app:kspDebugKotlin
-```
+Make sure to call `StringRegistry.init(context)` in your Application class before accessing any strings.
 
-### Problem: "KSP not found"
+### "Unknown key 'xyz'"
 
-**Solution:** Make sure you have KSP plugin in root `build.gradle.kts`:
-```kotlin
-plugins {
-    id("com.google.devtools.ksp") version "2.2.21-2.0.4" apply false
-}
-```
+The key hasn't been registered. Check that you call `S.register("key", "value")` before accessing it.
 
-### Problem: Generated files not visible in IDE
+### Generated class not found
 
-**Solution:**
-1. Rebuild project: `Build > Rebuild Project`
-2. Invalidate caches: `File > Invalidate Caches > Invalidate and Restart`
-3. Check generated sources are marked: `build/generated/ksp/debug/kotlin/`
-
-### Problem: ProGuard errors in release build
-
-**Solution:** Add to `proguard-rules.pro`:
-```proguard
--keep class **.*Obfuscated { *; }
--keepclassmembers class **.*Obfuscated { *; }
-```
+1. Rebuild the project: `./gradlew clean build`
+2. Check that KSP is properly configured
+3. Look in `build/generated/ksp/` for generated files
 
 ---
 
-## 📚 Next Steps
+## Next Steps
 
-- 📖 Read the [full README](README.md) for detailed documentation
-- 💡 Check [usage examples](docs/USAGE_EXAMPLE.md) for more patterns
-- 🔒 Review [security considerations](SECURITY.md)
-- 🤝 Learn how to [contribute](CONTRIBUTING.md)
-
----
-
-## 💬 Getting Help
-
-- **Questions?** Open a [GitHub Discussion](https://github.com/Ealireza/StringObfuscator/discussions)
-- **Bug?** File an [issue](https://github.com/Ealireza/StringObfuscator/issues)
-- **Feature request?** Use our [feature template](https://github.com/Ealireza/StringObfuscator/issues/new?template=feature_request.md)
-
----
-
-## 🎉 You're Ready!
-
-That's it! You now have compile-time string obfuscation in your Android app.
-
-**Remember:**
-- ✅ Obfuscation happens at **build time** (zero runtime cost)
-- ✅ Use `*Obfuscated.getXxx()` to access values
-- ✅ Combine with ProGuard/R8 for best protection
-- ✅ Don't rely solely on obfuscation for ultra-sensitive data
-
----
-
-**Happy Coding!** 🔒
+- Read the [Usage Examples](docs/USAGE_EXAMPLE.md) for more patterns
+- Check [Security Guide](SECURITY.md) for best practices
+- See [Quick Reference](QUICK_REFERENCE.md) for API cheatsheet

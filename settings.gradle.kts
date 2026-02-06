@@ -19,4 +19,5 @@ rootProject.name = "StringObfuscator"
 include(":annotation")
 include(":processor")
 include(":runtime")
+include(":bytecode-plugin")
 include(":sample")
