@@ -50,12 +50,23 @@ object StringRegistry {
         
         try {
             // Derive key from app signature + package name
-            val packageInfo = context.packageManager.getPackageInfo(
-                context.packageName,
-                android.content.pm.PackageManager.GET_SIGNATURES
-            )
-            @Suppress("DEPRECATION")
-            val signature = packageInfo.signatures?.firstOrNull()?.toByteArray() ?: ByteArray(32)
+            val signature = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                // Modern API (Android 9+)
+                val signingInfo = context.packageManager.getPackageInfo(
+                    context.packageName,
+                    android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+                ).signingInfo
+                signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()
+                    ?: signingInfo?.signingCertificateHistory?.firstOrNull()?.toByteArray()
+                    ?: ByteArray(32)
+            } else {
+                // Legacy API (Android 8 and below)
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(
+                    context.packageName,
+                    android.content.pm.PackageManager.GET_SIGNATURES
+                ).signatures?.firstOrNull()?.toByteArray() ?: ByteArray(32)
+            }
             val packageBytes = context.packageName.toByteArray()
             
             masterKey = deriveKey(signature + packageBytes)

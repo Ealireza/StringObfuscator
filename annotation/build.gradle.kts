@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.github.Ealireza"
-version = "1.0.0"
+version = "0.0.3"
 
 dependencies {
     implementation(kotlin("stdlib"))
@@ -16,7 +16,7 @@ publishing {
             from(components["java"])
             groupId = "com.github.Ealireza"
             artifactId = "stringobfuscator-annotation"
-            version = "1.0.0"
+            version = "0.0.3"
         }
     }
 }
