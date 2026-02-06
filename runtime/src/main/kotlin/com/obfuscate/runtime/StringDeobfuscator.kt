@@ -126,28 +126,34 @@ object StringDeobfuscator {
         return String(buffer, 0, encoded.size, Charsets.UTF_8)
     }
     
-    // ==================== Simple String Decrypt (For Bytecode Plugin) ====================
-    
     /**
      * Simple decrypt for bytecode-transformed strings.
      * Used by the bytecode plugin for inline string obfuscation.
      * 
-     * Format: Base64(XOR-encrypted-bytes + key-byte)
+     * Format: Base64(encrypted-bytes + seed-byte(4) + key-byte)
+     * The last 5 bytes are: 4 seed bytes + 1 key byte
      */
     @JvmStatic
     fun decrypt(encoded: String): String {
         if (encoded.isEmpty()) return encoded
         
         val bytes = Base64.decode(encoded, Base64.DEFAULT)
-        if (bytes.isEmpty()) return ""
+        if (bytes.size < 6) return "" // Minimum: 1 data + 4 seed + 1 key
         
         // Last byte is the XOR key
         val key = bytes.last()
-        val data = bytes.sliceArray(0 until bytes.size - 1)
+        // Previous 4 bytes are the seed
+        val seedBytes = bytes.sliceArray(bytes.size - 5 until bytes.size - 1)
+        val seed = ((seedBytes[0].toInt() and 0xFF) shl 24) or
+                   ((seedBytes[1].toInt() and 0xFF) shl 16) or
+                   ((seedBytes[2].toInt() and 0xFF) shl 8) or
+                   (seedBytes[3].toInt() and 0xFF)
+        val data = bytes.sliceArray(0 until bytes.size - 5)
         
-        // XOR decrypt
+        // XOR decrypt with position-based salt (reverse of encryption)
         for (i in data.indices) {
-            data[i] = (data[i].toInt() xor key.toInt()).toByte()
+            val salt = ((i * 7 + seed) and 0xFF).toByte()
+            data[i] = (data[i].toInt() xor key.toInt() xor salt.toInt()).toByte()
         }
         
         return String(data, Charsets.UTF_8)

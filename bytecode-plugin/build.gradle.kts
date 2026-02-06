@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.github.Ealireza"
-version = "0.0.3"
+version = "0.0.4"
 
 //repositories {
 //    google()
@@ -36,7 +36,7 @@ publishing {
         create<MavenPublication>("pluginMaven") {
             groupId = "com.github.Ealireza"
             artifactId = "stringobfuscator-plugin"
-            version = "0.0.3"
+            version = "0.0.4"
         }
     }
 }

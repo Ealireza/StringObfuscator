@@ -58,9 +58,9 @@ plugins {
 
 dependencies {
     // Core (required)
-    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-annotation:v0.0.3")
-    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-runtime:v0.0.3")
-    ksp("com.github.Ealireza.StringObfuscator:stringobfuscator-processor:v0.0.3")
+    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-annotation:v0.0.4")
+    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-runtime:v0.0.4")
+    ksp("com.github.Ealireza.StringObfuscator:stringobfuscator-processor:v0.0.4")
     
     // Optional: Bytecode plugin for automatic obfuscation
     // id("com.obfuscate.string-encrypt")

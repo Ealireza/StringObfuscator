@@ -44,13 +44,13 @@ plugins {
 
 dependencies {
     // Annotation
-    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-annotation:v0.0.3")
+    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-annotation:v0.0.4")
     
     // Runtime (deobfuscation + StringRegistry)
-    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-runtime:v0.0.3")
+    implementation("com.github.Ealireza.StringObfuscator:stringobfuscator-runtime:v0.0.4")
     
     // KSP Processor
-    ksp("com.github.Ealireza.StringObfuscator:stringobfuscator-processor:v0.0.3")
+    ksp("com.github.Ealireza.StringObfuscator:stringobfuscator-processor:v0.0.4")
 }
 ```
 
