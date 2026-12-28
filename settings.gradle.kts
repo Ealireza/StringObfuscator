@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("bytecode-plugin") // the sample applies the plugin from source
     repositories {
         google()
         mavenCentral()
@@ -19,5 +20,4 @@ rootProject.name = "StringObfuscator"
 include(":annotation")
 include(":processor")
 include(":runtime")
-include(":bytecode-plugin")
 include(":sample")

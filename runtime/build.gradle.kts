@@ -1,19 +1,15 @@
 plugins {
     id("com.android.library")
-    kotlin("android")
     id("maven-publish")
 }
 
-group = "com.github.Ealireza"
-version = "0.0.4"
-
 android {
     namespace = "com.obfuscate.runtime"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 21
-        targetSdk = 35
+        consumerProguardFiles("consumer-rules.pro")
     }
 
     compileOptions {
@@ -21,24 +17,19 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    // The decoder has no Android code: the plugin's tests run the same file on the JVM.
+    sourceSets["main"].kotlin.directories.add("src/decoder/kotlin")
+
+    publishing {
+        singleVariant("release") { withSourcesJar() }
     }
 }
 
-dependencies {
-    implementation(kotlin("stdlib"))
-}
-
-afterEvaluate {
-    publishing {
-        publications {
-            create<MavenPublication>("release") {
-                from(components["release"])
-                groupId = "com.github.Ealireza"
-                artifactId = "stringobfuscator-runtime"
-                version = "0.0.4"
-            }
+publishing {
+    publications {
+        create<MavenPublication>("release") {
+            artifactId = "stringobfuscator-runtime"
+            afterEvaluate { from(components["release"]) }
         }
     }
 }

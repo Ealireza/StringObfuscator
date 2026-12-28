@@ -1,8 +1,8 @@
 package com.obfuscate.runtime
 
-import android.util.Base64
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -28,9 +28,9 @@ import javax.crypto.spec.SecretKeySpec
  */
 object StringRegistry {
     
-    private val registry = mutableMapOf<String, EncryptedEntry>()
-    private var masterKey: ByteArray? = null
-    private var isInitialized = false
+    private val registry = ConcurrentHashMap<String, EncryptedEntry>()
+    @Volatile private var masterKey: ByteArray? = null
+    @Volatile private var isInitialized = false
     private val secureRandom = SecureRandom()
     
     private data class EncryptedEntry(
@@ -45,6 +45,7 @@ object StringRegistry {
      * @param context Android context (Application or Activity)
      */
     @JvmStatic
+    @Synchronized
     fun init(context: android.content.Context) {
         if (isInitialized) return
         
@@ -84,6 +85,7 @@ object StringRegistry {
      * @param seed Custom bytes for key derivation
      */
     @JvmStatic
+    @Synchronized
     fun initWithSeed(seed: ByteArray) {
         if (isInitialized) return
         masterKey = deriveKey(seed)

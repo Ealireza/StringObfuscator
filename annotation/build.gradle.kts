@@ -3,20 +3,21 @@ plugins {
     id("maven-publish")
 }
 
-group = "com.github.Ealireza"
-version = "0.0.4"
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+}
 
-dependencies {
-    implementation(kotlin("stdlib"))
+kotlin {
+    compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
 }
 
 publishing {
     publications {
         create<MavenPublication>("maven") {
             from(components["java"])
-            groupId = "com.github.Ealireza"
             artifactId = "stringobfuscator-annotation"
-            version = "0.0.4"
         }
     }
 }

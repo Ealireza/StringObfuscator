@@ -1,109 +1,30 @@
-# How to Use String Obfuscator
+# Choosing what to encrypt
 
-## Quick 3-Step Setup
+Setup and all options are in the [README](README.md). The plugin recipes:
 
-### 1️⃣ Add Repository
+## Everything in the project (default)
 
-**`settings.gradle.kts`:**
 ```kotlin
-dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-        maven { url = uri("https://jitpack.io") }
-    }
+stringEncrypt {
+    excludePackages = listOf("android", "androidx", "kotlin", "kotlinx", "java", "javax", "com.google", "org.jetbrains", "com.myapp.generated")
 }
 ```
 
-### 2️⃣ Add Dependencies
+## Only some classes
 
-**Root `build.gradle.kts`:**
 ```kotlin
-plugins {
-    id("com.google.devtools.ksp") version "2.2.21-2.0.4" apply false
+stringEncrypt {
+    mode = EncryptMode.SELECTED_ONLY          // plus every @StringObfuscate class
+    includeClasses = listOf("com.myapp.ApiConfig", "LoginClient")
+    includePackages = listOf("com.myapp.secrets")
 }
 ```
 
-**App `build.gradle.kts`:**
-```kotlin
-plugins {
-    id("com.google.devtools.ksp")
-}
-
-dependencies {
-    implementation("com.github.Ealireza.StringObfuscator:annotation:1.0.0")
-    implementation("com.github.Ealireza.StringObfuscator:runtime:1.0.0")
-    ksp("com.github.Ealireza.StringObfuscator:processor:1.0.0")
-}
-```
-
-### 3️⃣ Use It
+## Every string, however short
 
 ```kotlin
-import com.obfuscate.annotation.StringObfuscate
-
-// Mark your class
-@StringObfuscate
-object ApiConfig {
-    const val API_KEY = "your_secret_key"
+stringEncrypt {
+    minStringLength = 1
+    excludePatterns = emptyList()
 }
-
-// Build project
-// ./gradlew build
-
-// Use obfuscated strings
-val apiKey = ApiConfigObfuscated.getApiKey()
 ```
-
----
-
-## Full Examples
-
-### API Keys
-```kotlin
-@StringObfuscate
-object ApiKeys {
-    const val STRIPE = "example_stripe_key_replace_me..."
-    const val FIREBASE = "example_firebase_key_replace_me..."
-}
-
-// Usage
-val stripe = ApiKeysObfuscated.getStripe()
-```
-
-### Database Config
-```kotlin
-@StringObfuscate
-data class DbConfig(
-    val host: String = "db.example.com",
-    val password: String = "secret123"
-)
-
-// Usage
-val host = DbConfigObfuscated.getHost()
-```
-
-### Companion Object
-```kotlin
-class PaymentService {
-    @StringObfuscate
-    companion object {
-        const val MERCHANT_ID = "merchant_123"
-    }
-}
-
-// Usage
-val id = PaymentService.CompanionObfuscated.getMerchantId()
-```
-
----
-
-## That's It! 🎉
-
-Your strings are now obfuscated at compile-time with:
-- ✅ XOR encryption
-- ✅ Bit shuffling
-- ✅ Base64 encoding
-- ✅ Zero runtime overhead
-
-**See [README.md](README.md) for full documentation.**

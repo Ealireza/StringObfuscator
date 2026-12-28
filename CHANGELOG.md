@@ -1,143 +1,52 @@
 # Changelog
 
-All notable changes to String Obfuscator will be documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## [Unreleased]
-
-### Planned
-- Support for custom obfuscation algorithms
-- Gradle plugin for easier integration
-- Multi-module project support improvements
-- Performance benchmarking suite
-
-## [1.0.0] - 2024-XX-XX
+## [0.1.0] - 2026-12-28
 
 ### Added
-- Initial release of String Obfuscator
-- `@StringObfuscate` annotation for marking classes
-- KSP processor for compile-time string obfuscation
-- Multi-layer obfuscation (XOR + Bit Shuffling + Base64)
-- Runtime deobfuscation utilities
-- Support for objects, classes, data classes, and companion objects
-- Inline optimized deobfuscation (~100ns performance)
-- Sample Android app demonstrating usage
-- Comprehensive documentation and examples
-- ProGuard/R8 compatibility
-- GitHub Actions CI/CD workflows
-- MIT License
+- The Gradle plugin encrypts the fixed parts of string templates and `const val` / static final fields.
+- `@StringObfuscate` selects a class for the plugin, with its nested classes, lambdas and coroutines.
+- Option `includeDependencies`.
+- `StringDeobfuscator.reveal`: decodes a literal once and caches it.
+- Publishing to GitHub Packages; the runtime ships R8 consumer rules.
 
-### Security
-- XOR encryption with random keys
-- Bit shuffling for additional entropy
-- Base64 encoding for storage
-- Zero plaintext strings in compiled APK
+### Changed
+- Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, KSP 2.3.16; JDK 21 to build, JVM target 17.
+- Group is `io.github.ealireza.stringobfuscator`, published to GitHub Packages instead of JitPack.
+- Plugin options are Gradle properties.
+- `@StringObfuscate` has binary retention.
+- The plugin processes only the project's own classes; libraries need `includeDependencies = true`.
 
-### Documentation
-- Complete README with usage examples
-- CONTRIBUTING guide
-- SECURITY policy
-- Usage examples document
-- GitHub issue templates
+### Fixed
+- **Breaking:** KSP accessor names are now camel case. `API_KEY`: `getapiKey()` is now `getApiKey()`; `userName`: `getusername()` is now `getUserName()`; `endpoints`: `getendpoints()` is now `getEndpoints()`.
+- A property without a literal could take the next property's value; `"a" + b` was cut to `"a"`; a declaration in a comment could be read as the real one.
+- A generated accessor returned garbage on the second call.
+- The processor silently skipped URLs, dotted names, values and properties that looked like hosts, proxies or logging, and dropped such list items.
+- The processor emitted templates as plain text.
+- Nested classes were not encrypted; templates and `const val` stayed readable.
+- `randomSeed = false` and `fixedSeed` were ignored.
+- The plugin put `gradle-api` 8.2.2 on the build script classpath.
+- The decoder could be instrumented itself in `WHOLE_APP` mode.
+- `excludeClasses` entry `R` matched every class name ending in R.
+- `StringDeobfuscator.encrypt` did not match `decrypt`.
 
-### Infrastructure
-- Multi-module Gradle project structure
-- Automated build and test workflows
-- Release automation via GitHub Actions
-- Issue templates for bugs and features
+### Removed
+- `StringDeobfuscator.decrypt`, `decryptAES`, `decryptAESBase64`, `deobfuscate*` and `encrypt`, replaced by `reveal`.
+- The processor's warnings about method calls.
 
----
+## [0.0.4] - 2026-02-07
+### Added
+- Selective mode in the Gradle plugin.
 
-## Release Notes
+## [0.0.3] - 2026-02-07
+### Added
+- Gradle plugin that encrypts literals in bytecode, and `StringRegistry`.
 
-### Version 1.0.0 - Initial Release
+## [0.0.2] - 2025-10-30
+### Changed
+- The processor handles more property types.
 
-This is the first stable release of String Obfuscator, a compile-time string obfuscation library for Android/Kotlin using KSP.
-
-**Key Features:**
-- ⚡ Ultra-fast compile-time obfuscation
-- 🔒 Multi-layer security (XOR + Shuffle + Base64)
-- 🎯 Simple annotation-based API
-- 📦 Works on all Kotlin class types
-- 🛡️ ProGuard/R8 compatible
-
-**What's Included:**
-- Annotation module
-- KSP processor
-- Runtime utilities
-- Sample app
-- Full documentation
-
-**Requirements:**
-- Kotlin 1.9.22+
-- KSP 1.9.22-1.0.17+
-- Android SDK 21+
-
----
-
-## Migration Guides
-
-### From Hardcoded Strings to String Obfuscator
-
-**Before:**
-```kotlin
-object ApiConfig {
-    const val API_KEY = "my_secret_key"
-}
-
-// Usage
-val key = ApiConfig.API_KEY
-```
-
-**After:**
-```kotlin
-@StringObfuscate
-object ApiConfig {
-    const val API_KEY = "my_secret_key"
-}
-
-// Usage
-val key = ApiConfigObfuscated.getApiKey()
-```
-
-**Steps:**
-1. Add `@StringObfuscate` annotation to your class
-2. Add KSP processor to your `build.gradle.kts`
-3. Build project to generate obfuscated classes
-4. Update usage to use generated `*Obfuscated` classes
-
----
-
-## Future Roadmap
-
-### v1.1.0 (Planned)
-- [ ] Custom obfuscation algorithm support
-- [ ] Configuration options via Gradle
-- [ ] Improved error messages
-- [ ] Performance profiling tools
-
-### v1.2.0 (Planned)
-- [ ] Gradle plugin for easier setup
-- [ ] IDE plugin for code completion
-- [ ] Additional obfuscation methods
-- [ ] Benchmarking suite
-
-### v2.0.0 (Future)
-- [ ] Support for non-string types
-- [ ] Advanced encryption options
-- [ ] Multi-module optimization
-- [ ] Native library support
-
----
-
-## Links
-
-- [GitHub Repository](https://github.com/Ealireza/StringObfuscator)
-- [Issue Tracker](https://github.com/Ealireza/StringObfuscator/issues)
-- [Releases](https://github.com/Ealireza/StringObfuscator/releases)
-
----
-
-**Questions?** Open an issue or check our [documentation](README.md)!
+## [0.0.1] - 2025-10-30
+### Added
+- `@StringObfuscate`, KSP processor, runtime and sample app.
