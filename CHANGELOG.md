@@ -2,7 +2,9 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.1.0] - 2026-12-28
+## [0.1.1] - 2026-12-28
+
+The tag v0.1.0 did not build and was never published.
 
 ### Added
 - The Gradle plugin encrypts the fixed parts of string templates and `const val` / static final fields.
@@ -12,7 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Publishing to GitHub Packages; the runtime ships R8 consumer rules.
 
 ### Changed
-- Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, KSP 2.3.16; JDK 21 to build, JVM target 17.
+- Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, KSP 2.3.16; compileSdk 37.2; JDK 21 to build, JVM target 17.
 - Group is `io.github.ealireza.stringobfuscator`, published to GitHub Packages instead of JitPack.
 - Plugin options are Gradle properties.
 - `@StringObfuscate` has binary retention.

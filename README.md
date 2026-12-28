@@ -73,12 +73,12 @@ Root `build.gradle.kts` (declare it next to the Android plugin):
 ```kotlin
 plugins {
     id("com.android.application") version "9.5.3" apply false
-    id("com.obfuscate.string-encrypt") version "0.1.0" apply false
+    id("com.obfuscate.string-encrypt") version "0.1.1" apply false
     id("com.google.devtools.ksp") version "2.3.16" apply false // KSP processor only
 }
 ```
 
-Built with Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, KSP 2.3.16, JDK 21 and JVM target 17; minSdk 21. Older versions have not been tried.
+Built with Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, KSP 2.3.16, JDK 21 and JVM target 17; compileSdk 37.2, minSdk 21. Older versions have not been tried.
 
 ## Gradle plugin
 
@@ -93,8 +93,8 @@ plugins {
 }
 
 dependencies {
-    implementation("io.github.ealireza.stringobfuscator:stringobfuscator-runtime:0.1.0")
-    implementation("io.github.ealireza.stringobfuscator:stringobfuscator-annotation:0.1.0")
+    implementation("io.github.ealireza.stringobfuscator:stringobfuscator-runtime:0.1.1")
+    implementation("io.github.ealireza.stringobfuscator:stringobfuscator-annotation:0.1.1")
 }
 
 stringEncrypt {
@@ -146,9 +146,9 @@ plugins {
 }
 
 dependencies {
-    implementation("io.github.ealireza.stringobfuscator:stringobfuscator-annotation:0.1.0")
-    implementation("io.github.ealireza.stringobfuscator:stringobfuscator-runtime:0.1.0")
-    ksp("io.github.ealireza.stringobfuscator:stringobfuscator-processor:0.1.0")
+    implementation("io.github.ealireza.stringobfuscator:stringobfuscator-annotation:0.1.1")
+    implementation("io.github.ealireza.stringobfuscator:stringobfuscator-runtime:0.1.1")
+    ksp("io.github.ealireza.stringobfuscator:stringobfuscator-processor:0.1.1")
 }
 ```
 

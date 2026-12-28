@@ -65,7 +65,8 @@ class StringObfuscateProcessor(
         val className = declaration.simpleName.asString()
         val accessors = declaration.getDeclaredProperties()
             .toList()
-            .mapNotNull { accessorFor(it) }        if (accessors.isEmpty()) {
+            .mapNotNull { accessorFor(it) }
+        if (accessors.isEmpty()) {
             logger.info("StringObfuscate: nothing to generate for $className")
             return
         }

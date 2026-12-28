@@ -5,10 +5,12 @@ plugins {
 
 android {
     namespace = "com.obfuscate.runtime"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         minSdk = 21
+        aarMetadata.minCompileSdk = 21 // no newer API is used: do not force our compileSdk on apps
         consumerProguardFiles("consumer-rules.pro")
     }
 
